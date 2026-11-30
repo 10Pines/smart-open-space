@@ -10,6 +10,8 @@ import com.sos.smartopenspace.persistence.UserRepository
 import jakarta.persistence.EntityManager
 import jakarta.validation.ConstraintViolationException
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
@@ -18,6 +20,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 @DataJpaTest
 @AutoConfigureCache
@@ -103,6 +106,22 @@ class OpenSpaceRepositoryTest {
     openSpace.update(openSpace.organizer, name = "A new name", description = "")
     val updatedOpenSpace = repoOpenSpace.findById(openSpace.id).get()
     assertEquals("A new name", updatedOpenSpace.name)
+  }
+
+  @Test
+  fun `each open space gets a different uuid and can be found by it`() {
+    val organizer = repoUser.save(aUser())
+    val first = createOpenSpaceFor(organizer)
+    val second = createOpenSpaceFor(organizer)
+
+    assertNotEquals(first.uuid, second.uuid)
+    assertEquals(first.id, repoOpenSpace.findByUuid(first.uuid).get().id)
+    assertEquals(second.id, repoOpenSpace.findByUuid(second.uuid).get().id)
+  }
+
+  @Test
+  fun `finding by an unknown uuid returns empty`() {
+    assertTrue(repoOpenSpace.findByUuid(UUID.randomUUID()).isEmpty)
   }
 
   private fun createOpenSpaceFor(user: User): OpenSpace {

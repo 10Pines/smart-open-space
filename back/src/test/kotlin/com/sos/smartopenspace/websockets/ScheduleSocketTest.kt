@@ -23,7 +23,7 @@ class ScheduleSocketTest : BaseIntegrationTest() {
 
   @Test
   fun `test Given ScheduleSocket and an openSpaceId which not exist WHEN getData THEN throws OpenSpaceNotFoundException`() {
-    val openSpaceId = 15L
+    val openSpaceId = Long.MAX_VALUE
 
     assertThrows<OpenSpaceNotFoundException> {
       scheduleSocket.getData(openSpaceId)

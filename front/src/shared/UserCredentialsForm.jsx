@@ -82,7 +82,7 @@ const UserCredentialsForm = ({
 };
 UserCredentialsForm.propTypes = {
   returnToOpenSpace: PropTypes.bool,
-  openSpaceId: PropTypes.number.isRequired,
+  openSpaceId: PropTypes.string,
   data: {
     title: PropTypes.string.isRequired,
     secondaryLabel: PropTypes.string,

@@ -23,7 +23,6 @@ const RecoveryEmail = () => {
   return (
     <Box>
       <UserCredentialsForm
-        openSpaceId={0} // Required prop, using 0 as default
         data={{
           title: 'Restablecer contraseña',
           primaryLabel: 'Mandar mail de recuperación',

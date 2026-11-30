@@ -2,7 +2,7 @@
 
 - Fecha: 2026/11/30
 - Issue: [#265](https://github.com/10Pines/smart-open-space/issues/265) "Hash IDs for Open Spaces"
-- Estado: diseño aprobado, pendiente de plan de implementación
+- Estado: diseño aprobado e implementado en esta rama
 
 ## Objetivo
 
@@ -10,14 +10,14 @@ Que un Open Space no se pueda encontrar adivinando su URL. Hoy el ID es un `Long
 
 ## Decisiones
 
-1. **Columna `uuid` pública, PK `Long` interna.** Se agrega `open_space.uuid` (UUID v4 aleatorio, único, `not null`). La PK y sus 9 claves foráneas no se tocan.
+1. **Columna `uuid` pública, PK `Long` interna.** Se agrega `open_space.uuid` (UUID v4 aleatorio, único, `not null`). La PK y sus claves foráneas (9 restricciones en 7 tablas) no se tocan.
 2. **Los links numéricos viejos dejan de funcionar.** Es la única forma de cerrar la enumeración. Se aceptan los links ya repartidos rotos.
 3. **El `Long` no sale del back para Open Space.** DTOs, rutas y mensajes de socket usan el UUID.
 4. **Alcance: solo `OpenSpace`.** Talks, usuarios y la autorización de endpoints quedan fuera (issues #631, #632 y #633).
 
 ## Alternativas descartadas
 
-- **PK a UUID (como el ADR 001):** obliga a migrar las 9 claves foráneas y las secuencias sobre datos de producción. Riesgo alto para el mismo resultado de seguridad.
+- **PK a UUID (como el ADR 001):** obliga a migrar las claves foráneas (9 restricciones en 7 tablas) y las secuencias sobre datos de producción. Riesgo alto para el mismo resultado de seguridad.
 - **Hash determinístico del ID (ejemplo de la issue):** `sha256("3")` se enumera probando 1, 2, 3…
 
 ## Cambios

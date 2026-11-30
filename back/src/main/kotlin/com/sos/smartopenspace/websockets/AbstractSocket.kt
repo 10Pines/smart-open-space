@@ -27,7 +27,7 @@ abstract class AbstractSocket<T>(private val objectMapper: ObjectMapper) :
     session: WebSocketSession,
     message: TextMessage
   ) {
-    val uuid = UUID.fromString(message.payload.trim())
+    val uuid = parseOpenSpaceUuid(message.payload) ?: return
     sessionList[session] = uuid
     emit(session, getData(uuid))
   }
@@ -40,3 +40,6 @@ abstract class AbstractSocket<T>(private val objectMapper: ObjectMapper) :
   private fun emit(session: WebSocketSession, data: T) =
     session.sendMessage(TextMessage(objectMapper.writeValueAsString(data)))
 }
+
+internal fun parseOpenSpaceUuid(payload: String): UUID? =
+  runCatching { UUID.fromString(payload.trim().removeSurrounding("\"")) }.getOrNull()

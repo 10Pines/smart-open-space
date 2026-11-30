@@ -5,7 +5,7 @@ import com.sos.smartopenspace.dto.response.OpenSpaceResponseDTO
 
 object OpenSpaceTranslator {
   fun translateFrom(domain: OpenSpace) = OpenSpaceResponseDTO(
-    id = domain.id,
+    id = domain.uuid,
     name = domain.name,
     description = domain.description,
     urlImage = domain.urlImage,

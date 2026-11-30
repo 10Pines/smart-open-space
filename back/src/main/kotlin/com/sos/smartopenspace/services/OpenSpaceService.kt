@@ -22,6 +22,7 @@ import org.springframework.cache.annotation.Cacheable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 @Service
 @Transactional
@@ -52,10 +53,10 @@ class OpenSpaceService(
 
   fun update(
     userID: Long,
-    openSpaceID: Long,
+    openSpaceID: UUID,
     openSpaceRequestDTO: OpenSpaceRequestDTO
   ): OpenSpace {
-    val openSpace = findById(openSpaceID)
+    val openSpace = findByUuid(openSpaceID)
     val user = findUser(userID)
     checkOwnershipOpenSpace(user, openSpace)
     val deletedTracks = updatableItemCollectionService.getDeletedItems(
@@ -64,7 +65,7 @@ class OpenSpaceService(
     )
     val talksWithoutTrack =
       talkRepository.findByOpenSpaceIdAndTrackIds(
-        openSpaceID,
+        openSpace.id,
         deletedTracks.map { it.id })
         ?: emptyList()
 
@@ -98,14 +99,14 @@ class OpenSpaceService(
     return openSpace
   }
 
-  fun delete(userID: Long, openSpaceID: Long): Long {
+  fun delete(userID: Long, openSpaceID: UUID): UUID {
     val user = findUser(userID)
-    val openSpace = findById(openSpaceID)
+    val openSpace = findByUuid(openSpaceID)
 
     user.checkOwnershipOf(openSpace)
     openSpaceRepository.delete(openSpace)
     LOGGER.info("Success delete OpenSpace: $openSpace")
-    return openSpace.id
+    return openSpace.uuid
   }
 
   @Transactional(readOnly = true)
@@ -113,8 +114,8 @@ class OpenSpaceService(
     openSpaceRepository.findAllByOrganizerId(userID)
 
   @Transactional(readOnly = true)
-  fun findById(id: Long): OpenSpace =
-    openSpaceRepository.findById(id)
+  fun findByUuid(uuid: UUID): OpenSpace =
+    openSpaceRepository.findByUuid(uuid)
       .orElseThrow { OpenSpaceNotFoundException() }
 
   @Transactional(readOnly = true)
@@ -128,23 +129,24 @@ class OpenSpaceService(
     talkRepository.findByIdOrNull(id) ?: throw TalkNotFoundException()
 
   @Transactional(readOnly = true)
-  fun findTalks(id: Long) =
-    talkRepository.findAllByOpenSpaceIdOrderedByVotes(id).mapNotNull { it }
+  fun findTalks(uuid: UUID) =
+    talkRepository.findAllByOpenSpaceIdOrderedByVotes(findByUuid(uuid).id)
+      .mapNotNull { it }
 
   fun createTalk(
     userID: Long,
-    osID: Long,
+    osID: UUID,
     createTalkRequestDTO: CreateTalkRequestDTO
   ): Talk {
     val user = findUser(userID)
     val talk = createTalkFrom(createTalkRequestDTO, user = user)
-    findById(osID).addTalk(talk)
+    findByUuid(osID).addTalk(talk)
     return talk
   }
 
   @Transactional(readOnly = true)
-  fun findTalksOfUserInOpenSpace(userID: Long, openSpaceId: Long): List<Talk> {
-    val openSpace = findById(openSpaceId)
+  fun findTalksOfUserInOpenSpace(userID: Long, openSpaceId: UUID): List<Talk> {
+    val openSpace = findByUuid(openSpaceId)
     val user = findUser(userID)
     return openSpace.getUserTalks(user)
   }
@@ -152,21 +154,21 @@ class OpenSpaceService(
   @Transactional(readOnly = true)
   @Cacheable(
     SCHEDULE_CACHE_NAME,
-    key = "#id",
+    key = "#uuid",
     unless = "#result == null or #result.isEmpty()"
   )
-  fun findAssignedSlotsById(id: Long): List<AssignedSlotResponseDTO> {
-    LOGGER.info("No hit cache $SCHEDULE_CACHE_NAME for findAssignedSlotsById with OpenSpace id=$id")
-    return findById(id).assignedSlots.map {
+  fun findAssignedSlotsByUuid(uuid: UUID): List<AssignedSlotResponseDTO> {
+    LOGGER.info("No hit cache $SCHEDULE_CACHE_NAME for findAssignedSlotsByUuid with OpenSpace uuid=$uuid")
+    return findByUuid(uuid).assignedSlots.map {
       AssignedSlotTranslator.translateFrom(it)
     }
   }
 
-  fun activateQueue(userID: Long, osID: Long) =
-    findById(osID).activeQueue(findUser(userID))
+  fun activateQueue(userID: Long, osID: UUID) =
+    findByUuid(osID).activeQueue(findUser(userID))
 
-  fun finishQueue(userID: Long, osID: Long) =
-    findById(osID).finishQueuing(findUser(userID))
+  fun finishQueue(userID: Long, osID: UUID) =
+    findByUuid(osID).finishQueuing(findUser(userID))
 
   fun enqueueTalk(userID: Long, talkID: Long): OpenSpace {
     val talk = findTalk(talkID)
@@ -202,22 +204,22 @@ class OpenSpaceService(
     talk.speaker.id == userID
 
 
-  fun toggleCallForPapers(openSpaceId: Long, userID: Long): OpenSpace {
-    val openSpace = findById(openSpaceId)
+  fun toggleCallForPapers(openSpaceId: UUID, userID: Long): OpenSpace {
+    val openSpace = findByUuid(openSpaceId)
     val user = findUser(userID)
     openSpace.toggleCallForPapers(user)
     return openSpace
   }
 
-  fun toggleVoting(openSpaceId: Long, userID: Long): OpenSpace {
-    val openSpace = findById(openSpaceId)
+  fun toggleVoting(openSpaceId: UUID, userID: Long): OpenSpace {
+    val openSpace = findByUuid(openSpaceId)
     val user = findUser(userID)
     openSpace.toggleVoting(user)
     return openSpace
   }
 
-  fun toggleShowSpeakerName(openSpaceId: Long, userID: Long): OpenSpace {
-    val openSpace = findById(openSpaceId)
+  fun toggleShowSpeakerName(openSpaceId: UUID, userID: Long): OpenSpace {
+    val openSpace = findByUuid(openSpaceId)
     val user = findUser(userID)
     openSpace.toggleShowSpeakerName(user)
     return openSpace
@@ -249,8 +251,8 @@ class OpenSpaceService(
   }
 
   @Transactional
-  fun deleteTalk(talkID: Long, openSpaceID: Long, userID: Long): Talk {
-    val openSpace = findById(openSpaceID)
+  fun deleteTalk(talkID: Long, openSpaceID: UUID, userID: Long): Talk {
+    val openSpace = findByUuid(openSpaceID)
     val user = findUser(userID)
     val talk = findTalk(talkID)
 

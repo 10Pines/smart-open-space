@@ -3,10 +3,11 @@ package com.sos.smartopenspace.dto.response
 import com.sos.smartopenspace.domain.QueueState
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.UUID
 
 
 data class OpenSpaceResponseDTO(
-  val id: Long,
+  val id: UUID,
   val name: String,
   val description: String,
   val urlImage: String,

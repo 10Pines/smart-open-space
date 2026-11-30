@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 class ScheduleSocketTest : BaseIntegrationTest() {
 
@@ -23,7 +24,7 @@ class ScheduleSocketTest : BaseIntegrationTest() {
 
   @Test
   fun `test Given ScheduleSocket and an openSpaceId which not exist WHEN getData THEN throws OpenSpaceNotFoundException`() {
-    val openSpaceId = Long.MAX_VALUE
+    val openSpaceId = UUID.randomUUID()
 
     assertThrows<OpenSpaceNotFoundException> {
       scheduleSocket.getData(openSpaceId)
@@ -47,7 +48,7 @@ class ScheduleSocketTest : BaseIntegrationTest() {
     val openSpacePersisted = openSpaceRepository.save(openSpace)
 
     // WHEN
-    val res = scheduleSocket.getData(openSpacePersisted.id)
+    val res = scheduleSocket.getData(openSpacePersisted.uuid)
 
     // THEN
     assertTrue(res.isEmpty())
@@ -129,7 +130,7 @@ class ScheduleSocketTest : BaseIntegrationTest() {
     val openSpacePersisted = openSpaceRepository.save(openSpace)
 
     // WHEN
-    val res = scheduleSocket.getData(openSpacePersisted.id)
+    val res = scheduleSocket.getData(openSpacePersisted.uuid)
 
     // THEN
     assertEquals(openSpacePersisted.assignedSlots.size, res.size)

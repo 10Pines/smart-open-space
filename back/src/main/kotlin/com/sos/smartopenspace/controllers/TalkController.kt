@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 @RateLimiter(name = "default")
 @RestController
@@ -61,7 +62,7 @@ class TalkController(
 
   @PutMapping("/nextTalk/{userID}/{osID}")
   @LoggingInputExecution
-  fun nextTalk(@PathVariable userID: Long, @PathVariable osID: Long) =
+  fun nextTalk(@PathVariable userID: Long, @PathVariable osID: UUID) =
     OpenSpaceTranslator.translateFrom(talkService.nextTalk(userID, osID))
 
   @GetMapping("/{talkID}")

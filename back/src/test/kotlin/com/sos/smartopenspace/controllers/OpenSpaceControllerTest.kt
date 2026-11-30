@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.net.URI
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.UUID
 
 
 @Transactional
@@ -49,7 +50,8 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
     ).andReturn().response
-    val id = JsonPath.read<Int>(entityResponse.contentAsString, "$.id")
+    val id = JsonPath.read<String>(entityResponse.contentAsString, "$.id")
+    UUID.fromString(id)
 
     mockMvc.perform(
       MockMvcRequestBuilders.get("/openSpace/${id}")
@@ -89,7 +91,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/user/${user.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/user/${user.id}")
     )
       .andExpect(MockMvcResultMatchers.status().isUnauthorized)
   }
@@ -102,7 +104,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/user/${user.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/user/${user.id}")
         .header(HttpHeaders.AUTHORIZATION, bearerAuthToken)
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
@@ -122,7 +124,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/user/${otherUser.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/user/${otherUser.id}")
         .header(HttpHeaders.AUTHORIZATION, bearerTokenOtherUser)
     )
       .andExpect(MockMvcResultMatchers.status().isForbidden)
@@ -136,7 +138,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/user/${user.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/user/${user.id}")
         .header(HttpHeaders.AUTHORIZATION, bearerTokenOtherUser)
     ).andExpect(MockMvcResultMatchers.status().isForbidden)
   }
@@ -165,7 +167,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
       Document("a document", URI("https://www.lipsum.com/").toURL())
 
     mockMvc.perform(
-      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.id}")
+      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.uuid}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(
           generateTalkWithTrackBody(
@@ -177,7 +179,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     ).andExpect(MockMvcResultMatchers.status().isOk).andReturn().response
 
     mockMvc.perform(
-      MockMvcRequestBuilders.get("/openSpace/talks/${anOpenSpace.id}")
+      MockMvcRequestBuilders.get("/openSpace/talks/${anOpenSpace.uuid}")
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
       .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").exists())
@@ -200,13 +202,13 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     anOpenSpace.toggleCallForPapers(user)
 
     mockMvc.perform(
-      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.id}")
+      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.uuid}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(generateMarketplaceTalkWithTrackBody())
     ).andExpect(MockMvcResultMatchers.status().isOk).andReturn().response
 
     mockMvc.perform(
-      MockMvcRequestBuilders.get("/openSpace/talks/${anOpenSpace.id}")
+      MockMvcRequestBuilders.get("/openSpace/talks/${anOpenSpace.uuid}")
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
       .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").exists())
@@ -225,7 +227,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     val anInvalidLink = "invalid link"
 
     mockMvc.perform(
-      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.id}")
+      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.uuid}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(generateTalkBody(aMeeting = anInvalidLink))
     )
@@ -239,7 +241,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     val aMeetingLink = "https://aLink"
 
     mockMvc.perform(
-      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.id}")
+      MockMvcRequestBuilders.post("/openSpace/talk/${user.id}/${anOpenSpace.uuid}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(generateTalkBody(aMeeting = aMeetingLink))
     )
@@ -255,7 +257,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/talk/${aTalk.id}/user/${organizer.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/talk/${aTalk.id}/user/${organizer.id}")
     )
       .andExpect(MockMvcResultMatchers.status().isUnauthorized)
   }
@@ -269,14 +271,14 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/talk/${aTalk.id}/user/${organizer.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/talk/${aTalk.id}/user/${organizer.id}")
         .header(HttpHeaders.AUTHORIZATION, bearerToken)
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
 
     assertThatThereAreNoTalksInTheOpenSpace(anOpenSpace)
     assertThatTheUserHasNoTalks(organizer, anOpenSpace)
-    assertThatTheBodyIsEmpty("/openSpace/assignedSlots/${anOpenSpace.id}")
+    assertThatTheBodyIsEmpty("/openSpace/assignedSlots/${anOpenSpace.uuid}")
   }
 
   @Test
@@ -293,14 +295,14 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/talk/${aTalk.id}/user/${organizer.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/talk/${aTalk.id}/user/${organizer.id}")
         .header(HttpHeaders.AUTHORIZATION, organizerBearerToken)
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
 
     assertThatThereAreNoTalksInTheOpenSpace(anOpenSpace)
     assertThatTheUserHasNoTalks(user, anOpenSpace)
-    assertThatTheBodyIsEmpty("/openSpace/assignedSlots/${anOpenSpace.id}")
+    assertThatTheBodyIsEmpty("/openSpace/assignedSlots/${anOpenSpace.uuid}")
 
   }
 
@@ -318,7 +320,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/talk/${aTalk.id}/user/${otherUser.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/talk/${aTalk.id}/user/${otherUser.id}")
         .header(HttpHeaders.AUTHORIZATION, otherUserBearerToken)
     )
       .andExpect(MockMvcResultMatchers.status().isForbidden)
@@ -334,7 +336,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/talk/${aTalk.id}/user/${user.id}")
+        .delete("/openSpace/${anOpenSpace.uuid}/talk/${aTalk.id}/user/${user.id}")
         .header(HttpHeaders.AUTHORIZATION, otherUserBearerToken)
     )
       .andExpect(MockMvcResultMatchers.status().isForbidden)
@@ -347,9 +349,21 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
 
     mockMvc.perform(
       MockMvcRequestBuilders
-        .delete("/openSpace/${anOpenSpace.id}/talk/${100}/user/${user.id}/")
+        .delete("/openSpace/${anOpenSpace.uuid}/talk/${100}/user/${user.id}/")
         .header(HttpHeaders.AUTHORIZATION, userBearerToken)
     )
+      .andExpect(MockMvcResultMatchers.status().isNotFound)
+  }
+
+  @Test
+  fun `finding an open space by a numeric id returns bad request`() {
+    mockMvc.perform(MockMvcRequestBuilders.get("/openSpace/3"))
+      .andExpect(MockMvcResultMatchers.status().isBadRequest)
+  }
+
+  @Test
+  fun `finding an open space by an unknown uuid returns not found`() {
+    mockMvc.perform(MockMvcRequestBuilders.get("/openSpace/${UUID.randomUUID()}"))
       .andExpect(MockMvcResultMatchers.status().isNotFound)
   }
 
@@ -366,10 +380,10 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     val anOpenSpace = openSpaceRepository.save(anyOpenSpaceWith(user))
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${user.id}/callForPapers")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${user.id}/callForPapers")
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
-      .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(anOpenSpace.id))
+      .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(anOpenSpace.uuid.toString()))
       .andExpect(
         MockMvcResultMatchers.jsonPath("$.isActiveCallForPapers").value(true)
       )
@@ -382,7 +396,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     val anOpenSpace = openSpaceRepository.save(anyOpenSpaceWith(organizer))
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${aUser.id}/callForPapers")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${aUser.id}/callForPapers")
     ).andExpect(MockMvcResultMatchers.status().isForbidden)
   }
 
@@ -400,7 +414,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     )
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${organizer.id}")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${organizer.id}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
     ).andExpect(MockMvcResultMatchers.status().isUnauthorized)
@@ -421,7 +435,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     )
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${organizer.id}")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${organizer.id}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
         .header(HttpHeaders.AUTHORIZATION, someUserBearerToken)
@@ -446,7 +460,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     )
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${organizer.id}")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${organizer.id}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
         .header(HttpHeaders.AUTHORIZATION, organizerBearerToken)
@@ -484,7 +498,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     )
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${organizer.id}")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${organizer.id}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
         .header(HttpHeaders.AUTHORIZATION, organizerBearerToken)
@@ -513,7 +527,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     )
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/979797997/user/${someUser.id}")
+      MockMvcRequestBuilders.put("/openSpace/${UUID.randomUUID()}/user/${someUser.id}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
         .header(HttpHeaders.AUTHORIZATION, someUserBearerToken)
@@ -539,7 +553,7 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     )
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${someUser.id}")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${someUser.id}")
         .contentType(MediaType.APPLICATION_JSON)
         .content(openSpaceBody)
         .header(HttpHeaders.AUTHORIZATION, someUserBearerToken)
@@ -552,10 +566,10 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     val anOpenSpace = openSpaceRepository.save(anyOpenSpaceWith(user))
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${user.id}/voting")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${user.id}/voting")
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
-      .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(anOpenSpace.id))
+      .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(anOpenSpace.uuid.toString()))
       .andExpect(MockMvcResultMatchers.jsonPath("$.isActiveVoting").value(true))
   }
 
@@ -565,10 +579,10 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
     val anOpenSpace = openSpaceRepository.save(anyOpenSpaceWith(user))
 
     mockMvc.perform(
-      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.id}/user/${user.id}/showSpeakerName")
+      MockMvcRequestBuilders.put("/openSpace/${anOpenSpace.uuid}/user/${user.id}/showSpeakerName")
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
-      .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(anOpenSpace.id))
+      .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(anOpenSpace.uuid.toString()))
       .andExpect(
         MockMvcResultMatchers.jsonPath("$.showSpeakerName").value(false)
       )
@@ -629,12 +643,12 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
   }
 
   private fun assertThatTheUserHasNoTalks(user: User, anOpenSpace: OpenSpace) {
-    val path = "/openSpace/talks/${user.id}/${anOpenSpace.id}"
+    val path = "/openSpace/talks/${user.id}/${anOpenSpace.uuid}"
     assertThatTheBodyIsEmpty(path)
   }
 
   private fun assertThatThereAreNoTalksInTheOpenSpace(anOpenSpace: OpenSpace) {
-    val path = "/openSpace/talks/${anOpenSpace.id}"
+    val path = "/openSpace/talks/${anOpenSpace.uuid}"
     assertThatTheBodyIsEmpty(path)
   }
 

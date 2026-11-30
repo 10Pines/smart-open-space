@@ -7,6 +7,7 @@ import com.sos.smartopenspace.domain.Slot
 import com.sos.smartopenspace.domain.Talk
 import com.sos.smartopenspace.domain.Track
 import com.sos.smartopenspace.domain.User
+import java.util.UUID
 
 object OpenSpaceSampler {
 
@@ -14,6 +15,7 @@ object OpenSpaceSampler {
 
   fun getWith(
     id: Long = 0L,
+    uuid: UUID = UUID.randomUUID(),
     name: String = "New Open Space",
     description: String = "This is a sample open space description.",
     urlImage: String = "https://example.com/image.png",
@@ -29,6 +31,7 @@ object OpenSpaceSampler {
     queueTalks: MutableList<Talk> = mutableListOf()
   ): OpenSpace = OpenSpace(
     id = id,
+    uuid = uuid,
     name = name,
     description = description,
     rooms = rooms,

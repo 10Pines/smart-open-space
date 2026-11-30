@@ -25,6 +25,7 @@ import org.springframework.cache.CacheManager
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 @Service
 @Transactional
@@ -41,8 +42,8 @@ class TalkService(
   private val cacheManager: CacheManager
 ) {
   private fun findUser(userID: Long) = userService.findById(userID)
-  private fun findOpenSpace(id: Long) =
-    openSpaceRepository.findByIdOrNull(id) ?: throw OpenSpaceNotFoundException()
+  private fun findOpenSpace(uuid: UUID) =
+    openSpaceRepository.findByUuid(uuid).orElseThrow { OpenSpaceNotFoundException() }
 
   private fun findTalk(id: Long) =
     talkRepository.findByIdOrNull(id) ?: throw TalkNotFoundException()
@@ -67,7 +68,7 @@ class TalkService(
       findSlot(slotID),
       findRoom(roomID)
     )
-    evictScheduleCache(openSpace.id)
+    evictScheduleCache(openSpace.uuid)
     scheduleSocket.sendFor(openSpace)
     return openSpace
   }
@@ -75,12 +76,12 @@ class TalkService(
   fun exchangeTalk(talkID: Long, roomID: Long, slotID: Long): OpenSpace {
     val openSpace = openSpaceRepository.findFirstOpenSpaceByTalkId(talkID)
     openSpace.exchangeSlot(findTalk(talkID), findRoom(roomID), findSlot(slotID))
-    evictScheduleCache(openSpace.id)
+    evictScheduleCache(openSpace.uuid)
     scheduleSocket.sendFor(openSpace)
     return openSpace
   }
 
-  fun nextTalk(userID: Long, osID: Long): OpenSpace {
+  fun nextTalk(userID: Long, osID: UUID): OpenSpace {
     val openSpace = findOpenSpace(osID).nextTalk(findUser(userID))
     queueSocket.sendFor(openSpace)
     return openSpace
@@ -168,8 +169,8 @@ class TalkService(
     return talk
   }
 
-  private fun evictScheduleCache(openSpaceId: Long) {
-    cacheManager.getCache(SCHEDULE_CACHE_NAME)?.evictIfPresent(openSpaceId)
+  private fun evictScheduleCache(openSpaceUuid: UUID) {
+    cacheManager.getCache(SCHEDULE_CACHE_NAME)?.evictIfPresent(openSpaceUuid)
   }
 
 }

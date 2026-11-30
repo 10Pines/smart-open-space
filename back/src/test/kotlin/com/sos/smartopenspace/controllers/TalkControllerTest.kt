@@ -176,7 +176,7 @@ class TalkControllerTest : BaseIntegrationTest() {
     val talkId = JsonPath.read<Int>(entityResponse.contentAsString, "$.id")
 
     mockMvc.perform(
-      get("/openSpace/talks/${anOpenSpace.id}")
+      get("/openSpace/talks/${anOpenSpace.uuid}")
     )
       .andExpect(MockMvcResultMatchers.status().isOk)
       .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(talkId))

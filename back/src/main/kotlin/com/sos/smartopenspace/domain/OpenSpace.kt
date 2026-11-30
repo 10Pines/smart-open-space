@@ -22,6 +22,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.Size
 import java.time.LocalDate
+import java.util.UUID
 
 @Entity
 class OpenSpace(
@@ -53,7 +54,10 @@ class OpenSpace(
   val urlImage: String = "",
 
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-  val id: Long = 0
+  val id: Long = 0,
+
+  @field:Column(name = "uuid", nullable = false, unique = true, updatable = false)
+  val uuid: UUID = UUID.randomUUID()
 ) {
 
   @ManyToOne

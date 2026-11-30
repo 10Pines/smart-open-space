@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 
 @RateLimiter(name = "default")
@@ -46,7 +47,7 @@ class OpenSpaceController(
   @LoggingInputExecution
   fun updateOpenSpace(
     @RequestHeader(HttpHeaders.AUTHORIZATION) authToken: String,
-    @PathVariable openSpaceID: Long,
+    @PathVariable openSpaceID: UUID,
     @PathVariable userID: Long,
     @Valid @RequestBody openSpace: OpenSpaceRequestDTO
   ) = authService.validateTokenBelongsToUserId(authToken, userID).let {
@@ -64,7 +65,7 @@ class OpenSpaceController(
   fun delete(
     @RequestHeader(HttpHeaders.AUTHORIZATION) authToken: String,
     @PathVariable userID: Long,
-    @PathVariable openSpaceID: Long
+    @PathVariable openSpaceID: UUID
   ) = authService.validateTokenBelongsToUserId(authToken, userID).let {
     openSpaceService.delete(userID, openSpaceID)
   }
@@ -74,7 +75,7 @@ class OpenSpaceController(
   @LoggingExecution
   fun createTalk(
     @PathVariable userID: Long,
-    @PathVariable osID: Long,
+    @PathVariable osID: UUID,
     @Valid @RequestBody createTalkRequestDTO: CreateTalkRequestDTO
   ) =
     TalkTranslator.translateFrom(
@@ -86,7 +87,7 @@ class OpenSpaceController(
   fun deleteTalk(
     @RequestHeader(HttpHeaders.AUTHORIZATION) authToken: String,
     @PathVariable userID: Long,
-    @PathVariable openSpaceID: Long,
+    @PathVariable openSpaceID: UUID,
     @PathVariable talkID: Long
   ) = authService.validateTokenBelongsToUserId(authToken, userID).let {
     TalkTranslator.translateFrom(
@@ -106,28 +107,28 @@ class OpenSpaceController(
 
   @GetMapping("/{id}")
   @LoggingInputExecution
-  fun findById(@PathVariable id: Long) =
-    OpenSpaceTranslator.translateFrom(openSpaceService.findById(id))
+  fun findById(@PathVariable id: UUID) =
+    OpenSpaceTranslator.translateFrom(openSpaceService.findByUuid(id))
 
   @GetMapping("/talks/{userID}/{osID}")
   @LoggingInputExecution
-  fun findTalksByUser(@PathVariable userID: Long, @PathVariable osID: Long) =
+  fun findTalksByUser(@PathVariable userID: Long, @PathVariable osID: UUID) =
     openSpaceService.findTalksOfUserInOpenSpace(userID, osID)
       .map { TalkTranslator.translateFrom(it) }
 
   @GetMapping("/talks/{id}")
   @LoggingInputExecution
-  fun findTalks(@PathVariable id: Long) =
+  fun findTalks(@PathVariable id: UUID) =
     openSpaceService.findTalks(id).map { TalkTranslator.translateFrom(it) }
 
   @GetMapping("/assignedSlots/{id}")
   @LoggingInputExecution
-  fun findAssignedSlotsById(@PathVariable id: Long) =
-    openSpaceService.findAssignedSlotsById(id)
+  fun findAssignedSlotsById(@PathVariable id: UUID) =
+    openSpaceService.findAssignedSlotsByUuid(id)
 
   @PutMapping("/activateQueue/{userID}/{osID}")
   @LoggingInputExecution
-  fun activateQueue(@PathVariable userID: Long, @PathVariable osID: Long) =
+  fun activateQueue(@PathVariable userID: Long, @PathVariable osID: UUID) =
     OpenSpaceTranslator.translateFrom(
       openSpaceService.activateQueue(
         userID,
@@ -137,7 +138,7 @@ class OpenSpaceController(
 
   @PutMapping("/finishQueue/{userID}/{osID}")
   @LoggingInputExecution
-  fun finishQueue(@PathVariable userID: Long, @PathVariable osID: Long) =
+  fun finishQueue(@PathVariable userID: Long, @PathVariable osID: UUID) =
     OpenSpaceTranslator.translateFrom(
       openSpaceService.finishQueue(
         userID,
@@ -159,7 +160,7 @@ class OpenSpaceController(
   @LoggingInputExecution
   fun callForPapers(
     @PathVariable userID: Long,
-    @PathVariable openSpaceId: Long
+    @PathVariable openSpaceId: UUID
   ) =
     OpenSpaceTranslator.translateFrom(
       openSpaceService.toggleCallForPapers(
@@ -170,7 +171,7 @@ class OpenSpaceController(
 
   @PutMapping("/{openSpaceId}/user/{userID}/voting")
   @LoggingInputExecution
-  fun voting(@PathVariable userID: Long, @PathVariable openSpaceId: Long) =
+  fun voting(@PathVariable userID: Long, @PathVariable openSpaceId: UUID) =
     OpenSpaceTranslator.translateFrom(
       openSpaceService.toggleVoting(
         openSpaceId,
@@ -180,7 +181,7 @@ class OpenSpaceController(
 
   @PutMapping("/{openSpaceId}/user/{userID}/showSpeakerName")
   @LoggingInputExecution
-  fun showSpeaker(@PathVariable userID: Long, @PathVariable openSpaceId: Long) =
+  fun showSpeaker(@PathVariable userID: Long, @PathVariable openSpaceId: UUID) =
     OpenSpaceTranslator.translateFrom(
       openSpaceService.toggleShowSpeakerName(
         openSpaceId,

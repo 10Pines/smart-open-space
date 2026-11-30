@@ -5,9 +5,9 @@ import com.sos.smartopenspace.domain.OpenSpaceNotFoundException
 import com.sos.smartopenspace.dto.response.TalkResponseDTO
 import com.sos.smartopenspace.persistence.OpenSpaceRepository
 import com.sos.smartopenspace.translators.TalkTranslator
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 @Service
 class QueueService(
@@ -15,13 +15,13 @@ class QueueService(
 ) {
 
   @Transactional(readOnly = true)
-  fun getQueueFromOpenSpaceId(openSpaceId: Long): List<TalkResponseDTO> =
-    findById(openSpaceId).queue.map { TalkTranslator.translateFrom(it) }
+  fun getQueueFromOpenSpaceUuid(uuid: UUID): List<TalkResponseDTO> =
+    findByUuid(uuid).queue.map { TalkTranslator.translateFrom(it) }
 
   @Transactional(readOnly = true)
   fun getQueueFromOpenSpace(os: OpenSpace): List<TalkResponseDTO> =
     os.queue.map { TalkTranslator.translateFrom(it) }
 
-  private fun findById(id: Long) =
-    openSpaceRepository.findByIdOrNull(id) ?: throw OpenSpaceNotFoundException()
+  private fun findByUuid(uuid: UUID) =
+    openSpaceRepository.findByUuid(uuid).orElseThrow { OpenSpaceNotFoundException() }
 }

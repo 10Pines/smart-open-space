@@ -179,6 +179,9 @@ Apply custom annotations to controllers/services:
 
 Aspects automatically intercept and handle cross-cutting concerns.
 
+### Identificadores de Open Space
+`OpenSpace` se expone siempre por su `uuid` (rutas, DTOs, clave del caché de agenda, mensajes de WebSocket). El `Long id` es la PK interna y no debe salir del back. Los servicios reciben el UUID y lo resuelven con `findByUuid`. Ver ADR 004.
+
 ## Testing Guidelines
 
 ### Test Structure

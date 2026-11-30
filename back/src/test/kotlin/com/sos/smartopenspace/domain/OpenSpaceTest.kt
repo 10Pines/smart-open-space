@@ -439,7 +439,7 @@ class OpenSpaceTest {
         "resetTokenLifetime=***), queue=[], queueState=PENDING, rooms=[], showSpeakerName=true, " +
         "slots=[TalkSlot(date=2007-12-03, endTime=10:00, id=0, startTime=09:00), TalkSlot(date=2007-12-03, " +
         "endTime=11:00, id=0, startTime=10:00), TalkSlot(date=2007-12-03, endTime=12:00, id=0, startTime=11:00)], " +
-        "talks=[], toSchedule=[], tracks=[], urlImage=)"
+        "talks=[], toSchedule=[], tracks=[], urlImage=, uuid=${openSpace.uuid})"
     assertEquals(expectedStr, openSpace.toString())
   }
 

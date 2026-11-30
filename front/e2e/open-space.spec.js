@@ -1,6 +1,8 @@
 import { test, expect, switchFor, toggleSwitch } from './support/fixtures.js';
 import { loginAs } from './support/api.js';
 
+const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
 test.describe('Open space (organizador)', () => {
   test.beforeEach(async ({ login, organizer }) => {
     await login(organizer);
@@ -15,6 +17,15 @@ test.describe('Open space (organizador)', () => {
     await expect(page).toHaveURL(`/os/${openSpace.id}`);
     await expect(page.getByRole('heading', { name: 'Tablero de control' })).toBeVisible();
     await expect(page.getByRole('heading', { name: openSpace.name })).toBeVisible();
+  });
+
+  test('el open space se identifica con un UUID y no con un número', async ({ page, openSpace }) => {
+    expect(openSpace.id).toMatch(new RegExp(`^${UUID_PATTERN}$`));
+
+    await page.goto('/');
+    await page.getByText(openSpace.name).click();
+
+    await expect(page).toHaveURL(new RegExp(`/os/${UUID_PATTERN}$`));
   });
 
   test('un usuario sin open spaces ve el estado vacío del home', async ({ page, api }) => {

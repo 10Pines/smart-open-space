@@ -1,0 +1,57 @@
+name: SBOM
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  sbom:
+    name: Upload SBOM to Dependency-Track
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: 21
+          distribution: corretto
+
+      # El backend (Gradle) no tiene lockfile: cdxgen resuelve sus dependencias
+      # de runtime con el wrapper, así que no puede usar --no-install-deps.
+      # npm_config_ignore_scripts evita correr scripts de las dependencias de npm.
+      - name: Generate SBOM
+        env:
+          npm_config_omit: optional
+          npm_config_ignore_scripts: true
+        run: npx --yes @cdxgen/cdxgen@13.9.0 -t js -t java --required-only -o bom.json .
+
+      - name: Upload SBOM
+        uses: DependencyTrack/gh-upload-sbom@331f980a6eba119842052f447c54b09e4888b4c6 # v4.3.0
+        with:
+          server-hostname: dependency-track.10pines.com
+          workload-identity-provider: github-actions
+          service-account: ci-upload
+          oidc-audience: https://dependency-track.10pines.com
+          project-name: smart-open-space
+          project-version: main
+          auto-create: true
+          bom-filename: bom.json
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true

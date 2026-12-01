@@ -201,12 +201,12 @@ jobs:
         distribution: corretto
         architecture: x64
     - name: Download back coverage
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: back-coverage
         path: back/build
     - name: Download front coverage
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: front-coverage
         path: front/coverage

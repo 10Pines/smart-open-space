@@ -28,3 +28,6 @@ despliegue:
     app: smartopenspace-10pines
 inactividad:
   umbral_dias: 90
+setups:
+  - herramienta: dependency-track
+    adoptado: "2026-11-30"

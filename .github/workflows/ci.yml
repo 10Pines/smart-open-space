@@ -81,7 +81,7 @@ jobs:
       run: ./gradlew test jacocoTestReport classes
     - name: Upload coverage for Sonar
       if: github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: back-coverage
         path: |
@@ -119,7 +119,7 @@ jobs:
       run: npm run build
     - name: Upload coverage for Sonar
       if: github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: front-coverage
         path: front/coverage/lcov.info
@@ -174,7 +174,7 @@ jobs:
       run: npm run test:e2e
     - name: Upload Playwright report
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: playwright-report
         path: |

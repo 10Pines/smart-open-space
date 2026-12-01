@@ -49,7 +49,7 @@ dependencies {
   implementation("org.glassfish.jersey.inject:jersey-hk2")
   runtimeOnly("com.h2database:h2")
   runtimeOnly("org.postgresql:postgresql")
-  runtimeOnly("com.newrelic.agent.java:newrelic-agent:9.0.0")
+  runtimeOnly("com.newrelic.agent.java:newrelic-agent:9.5.0")
   runtimeOnly("io.micrometer:micrometer-registry-prometheus")
   testImplementation("org.springframework.boot:spring-boot-starter-test")
   testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

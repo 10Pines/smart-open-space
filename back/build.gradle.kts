@@ -2,7 +2,7 @@ import de.undercouch.gradle.tasks.download.Download
 
 plugins {
   base
-  val kotlinVersion = "2.4.20"
+  val kotlinVersion = "2.4.21"
   id("org.springframework.boot") version "4.1.3"
   id("io.spring.dependency-management") version "1.1.7"
   id("org.flywaydb.flyway") version "13.12.0"
@@ -49,13 +49,13 @@ dependencies {
   implementation("org.glassfish.jersey.inject:jersey-hk2")
   runtimeOnly("com.h2database:h2")
   runtimeOnly("org.postgresql:postgresql")
-  runtimeOnly("com.newrelic.agent.java:newrelic-agent:9.0.0")
+  runtimeOnly("com.newrelic.agent.java:newrelic-agent:9.5.0")
   runtimeOnly("io.micrometer:micrometer-registry-prometheus")
   testImplementation("org.springframework.boot:spring-boot-starter-test")
   testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
   testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
   testImplementation("org.springframework.boot:spring-boot-starter-cache-test")
-  testImplementation("io.mockk:mockk:1.14.11")
+  testImplementation("io.mockk:mockk:1.14.12")
   testImplementation("org.springframework.security:spring-security-test")
   testImplementation("io.micrometer:micrometer-observation-test")
 }
@@ -85,7 +85,7 @@ flyway {
 buildscript {
   dependencies {
     classpath("org.postgresql:postgresql:42.7.14")
-    classpath("org.flywaydb:flyway-database-postgresql:13.12.0")
+    classpath("org.flywaydb:flyway-database-postgresql:13.13.0")
   }
 }
 

@@ -69,7 +69,7 @@ jobs:
     - name: Checkout repo
       uses: actions/checkout@v7
     - name: Use Java 21
-      uses: actions/setup-java@v6.1.0
+      uses: actions/setup-java@v6.3.0
       with:
         java-version: 21
         distribution: corretto
@@ -81,7 +81,7 @@ jobs:
       run: ./gradlew test jacocoTestReport classes
     - name: Upload coverage for Sonar
       if: github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: back-coverage
         path: |
@@ -119,7 +119,7 @@ jobs:
       run: npm run build
     - name: Upload coverage for Sonar
       if: github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: front-coverage
         path: front/coverage/lcov.info
@@ -139,7 +139,7 @@ jobs:
     - name: Checkout repo
       uses: actions/checkout@v7
     - name: Use Java 21
-      uses: actions/setup-java@v6.1.0
+      uses: actions/setup-java@v6.3.0
       with:
         java-version: 21
         distribution: corretto
@@ -174,7 +174,7 @@ jobs:
       run: npm run test:e2e
     - name: Upload Playwright report
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: playwright-report
         path: |
@@ -195,18 +195,18 @@ jobs:
       with:
         fetch-depth: 0  # Sonar necesita el historial completo para atribuir issues
     - name: Use Java 21
-      uses: actions/setup-java@v6.1.0
+      uses: actions/setup-java@v6.3.0
       with:
         java-version: 21
         distribution: corretto
         architecture: x64
     - name: Download back coverage
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: back-coverage
         path: back/build
     - name: Download front coverage
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: front-coverage
         path: front/coverage
@@ -217,7 +217,7 @@ jobs:
         key: ${{ runner.os }}-sonar
         restore-keys: ${{ runner.os }}-sonar
     - name: Run static code analysis
-      uses: sonarsource/sonarqube-scan-action@v8.4.1
+      uses: sonarsource/sonarqube-scan-action@v8.5.1
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 

@@ -15,6 +15,11 @@ dependencias:
     - docker/*
     - ruby/*
     - sonarsource/*
+seguridad:
+  via_rapida_automatica_hasta: patch
+  destacar_severidades:
+    - critical
+    - high
 ambientes:
   - nombre: production
     health: https://smartopenspace-10pines.herokuapp.com/actuator/health

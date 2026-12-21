@@ -81,7 +81,7 @@
     "react-switch": "^7.0.0",
     "react-toastify": "^11.2.0",
     "serve": "^14.2.5",
-    "slick-carousel": "^1.8.1",
+    "slick-carousel": "^2.0.0",
     "sockjs-client": "^1.4.0",
     "styled-components": "^6.5.3"
   },

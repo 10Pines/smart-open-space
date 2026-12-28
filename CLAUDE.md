@@ -335,7 +335,7 @@ cd front && npm test
 **Backend:**
 - Java 21 (OpenJDK 21)
 - Kotlin 2.4.20
-- Spring Boot 4.1.3
+- Spring Boot 4.1.4
 - Gradle 9.x (Kotlin DSL)
 - PostgreSQL (prod), H2 (test)
 - Flyway 13.12.0

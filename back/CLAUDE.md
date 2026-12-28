@@ -235,7 +235,7 @@ Aspects automatically intercept and handle cross-cutting concerns.
 
 ## Tech Stack Reference
 
-- **Spring Boot**: 4.1.3 with Kotlin plugin support
+- **Spring Boot**: 4.1.4 with Kotlin plugin support
 - **Kotlin**: 2.4.20
 - **Java**: 21 (openjdk-21, see `.tool-versions`)
 - **Build**: Gradle 9.x with Kotlin DSL

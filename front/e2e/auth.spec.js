@@ -69,7 +69,7 @@ test.describe('Autenticación', () => {
 
     test('/login?reset=1 redirige a /reset-password conservando email y token', async ({ page }) => {
       await page.goto('/login?reset=1&email=a@b.com&token=xyz');
-      await expect(page).toHaveURL(/\/reset-password\?email=a@b.com&token=xyz$/);
+      await expect(page).toHaveURL(/\/reset-password\?email=a%40b\.com&token=xyz$/);
     });
   });
 

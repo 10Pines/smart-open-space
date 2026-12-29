@@ -732,4 +732,36 @@ class OpenSpaceControllerTest : BaseIntegrationTest() {
         """.trimIndent()
   }
 
+  @Test
+  fun `the organizer can activate and finish the queue`() {
+    val (organizer, openSpace) = aPersistedOpenSpaceWithOrganizer()
+
+    mockMvc.perform(MockMvcRequestBuilders.put("/openSpace/activateQueue/${organizer.id}/${openSpace.uuid}"))
+      .andExpect(MockMvcResultMatchers.status().isOk)
+      .andExpect(MockMvcResultMatchers.jsonPath("$.activeQueue").value(true))
+
+    mockMvc.perform(MockMvcRequestBuilders.put("/openSpace/finishQueue/${organizer.id}/${openSpace.uuid}"))
+      .andExpect(MockMvcResultMatchers.status().isOk)
+      .andExpect(MockMvcResultMatchers.jsonPath("$.finishedQueue").value(true))
+  }
+
+  @Test
+  fun `a user who is not the organizer cannot activate or finish the queue`() {
+    val (_, openSpace) = aPersistedOpenSpaceWithOrganizer()
+    val intruder = userRepo.save(aUser(userEmail = getAnyUniqueEmail()))
+
+    listOf("activateQueue", "finishQueue").forEach { action ->
+      mockMvc.perform(MockMvcRequestBuilders.put("/openSpace/$action/${intruder.id}/${openSpace.uuid}"))
+        .andExpect(MockMvcResultMatchers.status().isForbidden)
+    }
+
+    assertTrue(openSpace.isPendingQueue())
+  }
+
+  private fun aPersistedOpenSpaceWithOrganizer(): Pair<User, OpenSpace> {
+    val organizer = userRepo.save(aUser(userEmail = getAnyUniqueEmail()))
+    val openSpace = anOpenSpace()
+    organizer.addOpenSpace(openSpace)
+    return organizer to openSpaceRepository.save(openSpace)
+  }
 }

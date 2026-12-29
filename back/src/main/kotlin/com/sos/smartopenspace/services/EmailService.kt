@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.stereotype.Service
+import java.net.URLEncoder
 
 @Service
 class EmailService(
@@ -35,15 +36,16 @@ class EmailService(
       .also { LOGGER.info("Send recovery email successfully with $email and user id ${it.id}") }
 
   @Language("HTML")
-  private fun recoveryEmailContent(email: String, resetToken: String) =
-    """
+  private fun recoveryEmailContent(email: String, resetToken: String): String {
+    val encodedEmail = URLEncoder.encode(email, Charsets.UTF_8)
+    return """
         <html>
           <p>
             ¡Hola! Nos llegó una solicitud para restablecer la contraseña de tu cuenta de Smart Open Space asociada a este correo.
           </p>
 
           <p>
-            Para restablecerla, continúa desde el siguiente enlace: <a href="$frontendResetUrl/login?reset=true&email=$email&token=$resetToken">Restablecer contraseña</a>
+            Para restablecerla, continúa desde el siguiente enlace: <a href="$frontendResetUrl/login?reset=true&email=$encodedEmail&token=$resetToken">Restablecer contraseña</a>
           </p>
 
           <p>
@@ -51,6 +53,7 @@ class EmailService(
           </p>
         </html>
       """
+  }
 
   private fun sendEmail(email: String, subject: String, text: String) =
     Email(email, subject, text).let {

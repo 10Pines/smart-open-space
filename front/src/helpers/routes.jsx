@@ -8,7 +8,8 @@ const toRoot = '/';
 const toLogin = '/login';
 const toRegister = '/register';
 const toRecoveryEmail = '/recovery-email';
-const toResetPassword = (email, token) => `/reset-password?email=${email}&token=${token}`;
+const toResetPassword = (email, token) =>
+  `/reset-password?${new URLSearchParams({ email, token })}`;
 const toNewOS = '/new';
 const useToOS = (id) => `/os/${useID(id)}`;
 const useToEditOS = (id) => `/os/${useID(id)}/edit`;

@@ -9,6 +9,7 @@ import { EditIcon, DeleteIcon, StarIcon } from '#shared/icons';
 import { Button, Anchor, Text, Box, Layer } from 'grommet';
 import Card from '#shared/Card';
 import { ReviewForm } from './ReviewForm';
+import ShareTalkButton from './ShareTalkButton';
 import Row from '#shared/Row';
 import Title from '#shared/Title';
 import { Return } from 'grommet-icons/icons';
@@ -43,6 +44,7 @@ const Talk = () => {
         {speakerName && <MainHeader.SubTitle label={speakerName} />}
         <MainHeader.Description description={description} />
         <MainHeader.Buttons>
+          <ShareTalkButton key={id} title={name} />
           {amTheSpeaker && (
             <Button
               icon={<EditIcon />}

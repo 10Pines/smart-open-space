@@ -5,7 +5,7 @@ plugins {
   val kotlinVersion = "2.4.21"
   id("org.springframework.boot") version "4.1.4"
   id("io.spring.dependency-management") version "1.1.7"
-  id("org.flywaydb.flyway") version "13.12.0"
+  id("org.flywaydb.flyway") version "13.15.0"
   id("de.undercouch.download") version "5.7.0"
   kotlin("jvm") version kotlinVersion
   kotlin("plugin.spring") version kotlinVersion
